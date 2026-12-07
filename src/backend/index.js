@@ -1,26 +1,31 @@
-import express, {Router} from "express";
+import express from "express";
 import morgan from "morgan";
-import {API_PREFIX, PORT} from "./config.js";
-import customer_routes from "./routes/customer.routes.js";
-import product_routes from "./routes/product.routes.js";
+import {API_PREFIX, CORS_ORIGIN, PORT} from "./config.js";
+import api_routes from "./routes/api.routes.js";
 
-const app = express();
+export const app = express();
 
 app.use(morgan("dev"));
-
-// Middlewares
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
 
-app.use(API_PREFIX, customer_routes);
-app.use(API_PREFIX, product_routes);
-
-const router = Router();
-router.get(API_PREFIX, (req, res) => {
-    res.json({message: "Hello, Frontend!"})
+// CORS: el frontend (nginx) se sirve desde otro puerto
+app.use((req, res, next) => {
+    res.set("Access-Control-Allow-Origin", CORS_ORIGIN);
+    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    next();
 });
 
-app.use(router);
+app.use(API_PREFIX, api_routes);
 
-app.listen(PORT);
-console.log("Server on port", PORT);
+// JSON malformado y errores no controlados
+app.use((err, req, res, next) => {
+    if (err.type === "entity.parse.failed") return res.status(400).json({error: "JSON inválido"});
+    console.error(err);
+    res.status(500).json({error: "Error interno del servidor"});
+});
+
+if (process.env.NODE_ENV !== "test") {
+    app.listen(PORT, () => console.log("Server on port", PORT));
+}

@@ -1,4 +1,6 @@
 name: Paco-Store
+# Modo autónomo (por defecto): la base "sucursal_a" se crea sola con el esquema del repositorio bdd-proyecto-integrador.
+# Modo integrado con la BDD distribuida: ver README ("Conectar con los nodos de bdd-proyecto-integrador").
 services:
   frontend:
     image: nginx:latest
@@ -13,35 +15,39 @@ services:
       - frontend
 
   backend:
-    image: node:26
+    image: node:24
     env_file:
-     - .env
+      - .env
     user: node
-    working_dir: /home/node/app    
+    working_dir: /home/node/app
     volumes:
       - ./src/backend:/home/node/app
       - ./src/common:/home/node/app/common
-    command: ['npm', 'run', 'dev']
+    command: ['sh', '-c', 'npm install --no-audit --no-fund && npm run dev']
     ports:
       - "${DOCKER_SERVER_PORT_FORWARD}:${SERVER_PORT}"
     networks:
       - frontend
       - backend
-  
+    depends_on:
+      - database
+
   database:
     image: postgres:18
     env_file:
       - .env
     environment:
-      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_DB: postgres            # las bases sucursal_x las crea el script de inicialización
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_PORT: ${DATABASE_PORT}
+      SUC: a
+      DIR: /bdd
     command: ['postgres', '-p', "${DATABASE_PORT}"]
-    volumes:      
-      - ./database/db.sql:/docker-entrypoint-initdb.d/db.sql
+    volumes:
+      - ./database:/bdd:ro
+      - ./database/init-sucursal.sh:/docker-entrypoint-initdb.d/10-init-sucursal.sh:ro
     ports:
-      - "${DOCKER_DATABASE_PORT_FORWARD}:${DATABASE_PORT}" 
+      - "${DOCKER_DATABASE_PORT_FORWARD}:${DATABASE_PORT}"
     networks:
       - backend
 

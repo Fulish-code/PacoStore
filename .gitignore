@@ -5,3 +5,8 @@ database/data
 node_modules
 package-lock.json
 .env
+
+# Montajes de docker (src/common se monta dentro de backend y frontend)
+src/backend/common
+src/frontend/js/common
+src/backend/node_modules

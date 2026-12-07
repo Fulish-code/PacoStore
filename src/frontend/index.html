@@ -1,76 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Paco Store</title>
-
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="page">
+<body>
 
-<header>
-    <h1>Paco Store</h1>
-</header>
-
-<aside>
-    <nav>
-        <ul>
-            <li><a href="#">Clientes</a></li>
-            <li><a href="#">Productos</a></li>
-            <li><a href="#">Ventas</a></li>
-        </ul>
-    </nav>
-</aside>
-
-<main>
-    <div class="products">
-        <table>
-            <caption>Ventas</caption>
-            <thead>
-            <tr>
-                <th>SKU</th>
-                <th>Nombre</th>
-                <th>Cantidad</th>
-                <th>Precio unitario</th>
-                <th>Total</th>
-            </tr>
-            </thead>
-            <tbody id="sale-details">
-            <tr>
-                <td>123</td>
-                <td>Taladro</td>
-                <td>1</td>
-                <td>$100</td>
-                <td>$100</td>
-            </tr>
-            <tr>
-                <td>5</td>
-                <td>Clavos (kg)</td>
-                <td>2.3</td>
-                <td>$20</td>
-                <td>$46</td>
-            </tr>
-            </tbody>
-            <tfoot>
-            <tr>
-                <td colspan="5">$146</td>
-            </tr>
-            </tfoot>
-        </table>
-    </div>
-
-    <form action="" id="form">
-        <fieldset>
-            <input type="text" name="sku" id="in-sku" placeholder="Producto">
-            <input type="number" name="quantity" id="in-quantity" placeholder="Cantidad">
-            <button>Agregar</button>
-        </fieldset>
+<div id="login">
+    <form id="login-form">
+        <h1>Paco Store</h1>
+        <label>Usuario <input name="username" autocomplete="username" required placeholder="cajero1.a"></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Entrar</button>
     </form>
-</main>
+</div>
 
-<footer>
-    <p>&copy; 2026 Paco Store</p>
-</footer>
+<div id="app" class="page" hidden>
+    <header>
+        <h1>Paco Store</h1>
+        <span id="who"></span>
+        <button id="logout" type="button">Salir</button>
+    </header>
+
+    <aside>
+        <nav>
+            <a href="#" data-view="sale">Venta</a>
+            <a href="#" data-view="products">Productos</a>
+            <a href="#" data-view="customers">Clientes</a>
+            <a href="#" data-view="history">Historial</a>
+            <a href="#" data-view="resupply" data-role="gerente">Inventario</a>
+            <a href="#" data-view="report">Reporte</a>
+        </nav>
+    </aside>
+
+    <main>
+        <p id="message" hidden></p>
+
+        <section id="view-sale">
+            <h2>Nueva venta</h2>
+            <div class="scroll">
+                <table>
+                    <thead><tr><th>SKU</th><th>Nombre</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th><th></th></tr></thead>
+                    <tbody id="sale-details"></tbody>
+                    <tfoot><tr><td colspan="4">Total</td><td colspan="2" id="sale-total">$0.00</td></tr></tfoot>
+                </table>
+            </div>
+            <form id="add-form">
+                <input type="text" id="in-sku" placeholder="SKU (p. ej. ABR-001)" required>
+                <input type="number" id="in-quantity" placeholder="Cantidad" min="0.01" step="any" value="1" required>
+                <button>Agregar</button>
+            </form>
+            <div class="actions">
+                <input type="text" id="in-rfc" placeholder="RFC del cliente (opcional)" maxlength="13">
+                <button id="confirm-sale" type="button" disabled>Confirmar venta</button>
+                <button id="cancel-sale" type="button">Cancelar</button>
+            </div>
+        </section>
+
+        <section id="view-products" hidden>
+            <h2>Productos</h2>
+            <input id="product-search" type="search" placeholder="Buscar por SKU o nombre">
+            <div class="scroll"><table>
+                <thead><tr><th>SKU</th><th>Nombre</th><th>Proveedor</th><th>Precio</th><th>Existencia</th></tr></thead>
+                <tbody id="product-rows"></tbody>
+            </table></div>
+            <p class="hint">El catálogo se administra en Central y llega a la sucursal por replicación.</p>
+        </section>
+
+        <section id="view-customers" hidden>
+            <h2>Clientes</h2>
+            <div class="scroll"><table>
+                <thead><tr><th>Nombre</th><th>RFC</th></tr></thead>
+                <tbody id="customer-rows"></tbody>
+            </table></div>
+            <p class="hint">Alta y contacto de clientes se gestionan en Central (fragmentación vertical).</p>
+        </section>
+
+        <section id="view-history" hidden>
+            <h2>Historial de ventas</h2>
+            <div class="scroll"><table>
+                <thead><tr><th>Fecha</th><th>Cajero</th><th>Cliente</th><th>Partidas</th><th>Total</th><th></th></tr></thead>
+                <tbody id="sale-rows"></tbody>
+            </table></div>
+            <div id="sale-detail" hidden>
+                <h3 id="sale-detail-title"></h3>
+                <table>
+                    <thead><tr><th>SKU</th><th>Nombre</th><th>Vendido</th><th>Devuelto</th><th>Importe</th><th></th></tr></thead>
+                    <tbody id="sale-detail-rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-resupply" hidden>
+            <h2>Inventario y reabastecimiento</h2>
+            <form id="resupply-form">
+                <input name="sku" placeholder="SKU" required>
+                <input name="amount" type="number" min="0.01" step="any" placeholder="Cantidad" required>
+                <button>Reabastecer</button>
+            </form>
+            <div class="scroll"><table>
+                <thead><tr><th>SKU</th><th>Existencia</th><th>Entradas</th><th>Vendido</th><th>Devuelto</th><th>Auditoría</th></tr></thead>
+                <tbody id="stock-rows"></tbody>
+            </table></div>
+        </section>
+
+        <section id="view-report" hidden>
+            <h2>Reporte de la sucursal</h2>
+            <p id="report-total"></p>
+            <div class="scroll">
+                <h3>Ventas por día</h3>
+                <table><thead><tr><th>Día</th><th>Ventas</th><th>Total</th></tr></thead><tbody id="report-days"></tbody></table>
+                <h3>Productos más vendidos</h3>
+                <table><thead><tr><th>SKU</th><th>Nombre</th><th>Unidades</th><th>Importe</th></tr></thead><tbody id="report-top"></tbody></table>
+                <h3>Existencia baja (≤ 10)</h3>
+                <table><thead><tr><th>SKU</th><th>Nombre</th><th>Existencia</th></tr></thead><tbody id="report-low"></tbody></table>
+            </div>
+        </section>
+    </main>
+
+    <footer><p>&copy; 2026 Paco Store</p></footer>
+</div>
 
 <script src="js/main.js" type="module"></script>
 </body>
